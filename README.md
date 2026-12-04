@@ -12,9 +12,11 @@ Turn a held chord into a bowed string, a cloud of grains or a ringing metal plat
 
 ## Hear the instrument
 
-**Three presets in 38 seconds.** Cinder Cello opens with an FM sweep, Glass Needles bends its repeats with tape speed, and Basalt Organ closes with a resonant filter sweep. The stereo audio comes directly from the FM-1 over USB. The enlarged LCD is rendered by the firmware from the same MIDI performance.
+**Vesper live · 1:13.** Velvet Eclipse opens with a suspended chord and a slow sweep of the resonant low-pass filter. At 0:18, Glass Needles bends its tape echoes. At 0:31, Basalt Organ takes over with a bass pulse. From 0:44, watch the **Layers** screen as Iron Tide gives way to Porcelain Wire. Both presets play the same repeating notes with one shared effect. The A/B mix travels from 0 to 127 over 14 seconds.
 
-https://github.com/user-attachments/assets/c61bcf0d-7434-4e13-8824-c55fbbd9b158
+Stereo audio was recorded directly from the FM-1 over USB. The enlarged LCD is rendered by the firmware from the same MIDI performance.
+
+https://github.com/user-attachments/assets/d454afb9-ffb1-4fc7-8eeb-cb71ae1691d5
 
 Expand a collection, choose a title and press play here. Use the speaker icon for sound. For continuous playback, [open the playlist](https://pba77.github.io/vesper-fm1/).
 
