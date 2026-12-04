@@ -8,9 +8,9 @@ from zipfile import ZIP_DEFLATED, ZipFile
 from fm1_install import load_package
 
 root = Path(__file__).resolve().parents[1]
-rom = root / "build/vesper/vesper-1.2.fwsc"
+rom = root / "build/vesper/vesper-1.3.fwsc"
 product, _ = load_package(str(rom), False)
-if product != "FM-1_842":
+if product != "FM-1_843":
     raise SystemExit(f"Unexpected firmware identity: {product}")
 out = root / "dist/vesper-fm1-installer.zip"
 out.parent.mkdir(exist_ok=True)

@@ -1,10 +1,10 @@
-# Build Vesper 1.2 (test firmware)
+# Build Vesper 1.3
 
 The firmware builds on x86-64 Linux, or on macOS with Docker running and linux/amd64 containers enabled. The ROM installer works independently of these developer tools.
 
 ## Firmware
 
-From the repository root, install Pillow in a virtual environment and fetch JieLi's toolchain and the tagged AC79 SDK. The reference 1.1 release used Pillow 13.0.0 and toolchain distribution `jieli-linux-toolchains-20260730.1`.
+From the repository root, install Pillow in a virtual environment and fetch JieLi's toolchain and the tagged AC79 SDK. The 1.3 release used Pillow 13.0.0 and toolchain distribution `jieli-linux-toolchains-20260730.1`.
 
 ```sh
 python3 -m venv .venv
@@ -13,10 +13,10 @@ python -m pip install Pillow==13.0.0
 ./tools/get_toolchain.sh
 git clone --depth 1 --branch AC79NN_SDK_V1.2.1_2023-12-13 \
   https://gitee.com/Jieli-Tech/fw-AC79_AIoT_SDK.git "$HOME/fw-AC79_AIoT_SDK"
-./build.sh --release 1.2
+./build.sh --release 1.3
 ```
 
-The result is `build/vesper/vesper-1.2.fwsc`. The build reports the application and loader sizes, checks the RAM section and scans for out-of-layer register access. It checks the hashes of the three SDK files used in the package. Override `JIELI_TOOLCHAIN` and `AC79_SDK` for existing local copies. The 1.2 test package identifies itself as `FM-1_842`.
+The result is `build/vesper/vesper-1.3.fwsc`. The build reports the application and loader sizes, checks the RAM section and scans for out-of-layer register access. It checks the hashes of the three SDK files used in the package. Override `JIELI_TOOLCHAIN` and `AC79_SDK` for existing local copies. The 1.3 package identifies itself as `FM-1_843`.
 
 ## Vesper TI for Logic Pro
 
@@ -50,4 +50,4 @@ python3 tests/install_test.py
 
 This runs the simulated USB-MIDI update tests. To check a connected FM-1 without writing, run `python3 tools/fm1_install.py --info` in an environment with the packages from `install/requirements.txt`.
 
-After building firmware 1.2, run `python3 tools/installer_kit.py` to validate the ROM and assemble the end-user kit in `dist/`.
+After building firmware 1.3, run `python3 tools/installer_kit.py` to validate the ROM and assemble the end-user kit in `dist/`.

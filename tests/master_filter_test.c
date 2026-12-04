@@ -55,6 +55,17 @@ static void render_tone(unsigned bin, int amplitude, int sweep)
 
 int main(void)
 {
+    /* A linear ramp through either side of the knee should not acquire a corner.
+     * At a step of 128, the ideal shoulder changes the slope by less than one
+     * PCM unit per step. Allow two units for integer rounding. */
+    for (int x = -45056; x <= 45056; x += 128) {
+        int next = filter_limit(x + 128), value = filter_limit(x);
+        int curvature = next - 2 * value + filter_limit(x - 128);
+        if (curvature < -2 || curvature > 2 || next < value ||
+            value != -filter_limit(-x) || value > 32000 || value < -32000 ||
+            (x >= -20000 && x <= 20000 && value != x)) return 1;
+    }
+
     filter_knobs[RESO] = 100;
     filter_knobs[DRIVE] = 90;
     render_tone(90, 4000, 1);

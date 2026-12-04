@@ -38,6 +38,19 @@ static inline int32_t filter_state_mul(int32_t value, int32_t q14)
     return (int32_t)(((int64_t)value * q14 + 8192) >> 14);
 }
 
+/* A resonant sweep can cross the limiter knee many times per note.
+ * The quadratic shoulder joins unity gain and the ceiling with matching slopes. */
+static inline int32_t filter_limit(int32_t sample)
+{
+    if (sample >= -20000 && sample <= 20000) return sample;
+    if (sample >= 44000) return 32000;
+    if (sample <= -44000) return -32000;
+    int32_t magnitude = sample < 0 ? -sample : sample;
+    int32_t excess = magnitude - 20000;
+    int32_t limited = magnitude - (excess * excess + 24000) / 48000;
+    return sample < 0 ? -limited : limited;
+}
+
 static void filter_lowpass(int32_t *out, unsigned n)
 {
     if (!n) return;
@@ -114,7 +127,7 @@ static void filter_lowpass(int32_t *out, unsigned n)
             int32_t low = ic_low[ch] + filter_state_mul(ic_band[ch], a2) + filter_state_mul(d, a3);
             ic_band[ch] = bound(2 * bp - ic_band[ch], -60000 * 4096, 60000 * 4096);
             ic_low[ch] = bound(2 * low - ic_low[ch], -60000 * 4096, 60000 * 4096);
-            int32_t filtered = soft_limit((low + 2048) >> 12);
+            int32_t filtered = filter_limit((low + 2048) >> 12);
             out[2*i+ch] = dry + ((filtered - dry) * lp_mix >> 7);
         }
     }
@@ -149,7 +162,7 @@ static void filter_lowcut(int32_t *out, unsigned n)
                 *state += ((v - (*state >> 8)) * pole) >> 7;
                 v -= *state >> 8;
             }
-            out[2*i+ch] = soft_limit(dry + ((v - dry) * hp_mix >> 7));
+            out[2*i+ch] = filter_limit(dry + ((v - dry) * hp_mix >> 7));
         }
     }
     if (!hp_mix) memset(dc_stage, 0, sizeof dc_stage);

@@ -5,7 +5,7 @@
 The fake device is the one in web/test_web.mjs: identity on the handshake,
 then "device asks, host answers" reads of the logical image. Run from the repo root:
   python3 tests/install_test.py
-Checks the built Vesper 1.2 package when available."""
+Checks the built Vesper 1.3 package when available."""
 import io
 import queue
 import shutil
@@ -361,16 +361,16 @@ def smk():
             image, n = I.deinterleave(raw)
             ok(not I.package_damage(image) and I.product_of(raw) == "SMK-37 Pro_" + old.stem[-3:],
                f"stock {old.name}: {n} blocks, identity {I.product_of(raw)}, CRCs ok")
-    clean = ROOT / "build/vesper/vesper-1.2.fwsc"
+    clean = ROOT / "build/vesper/vesper-1.3.fwsc"
     if clean.exists():
         raw = clean.read_bytes()
         image, n = I.deinterleave(raw)
-        ok(n == 20 and image == I.logical_image(raw) and not I.package_damage(image) and I.product_of(raw) == "FM-1_842" and I.LOADER_MARK in raw,
+        ok(n == 20 and image == I.logical_image(raw) and not I.package_damage(image) and I.product_of(raw) == "FM-1_843" and I.LOADER_MARK in raw,
            f"FM-1 package {clean.name} still parses: 20 blocks, {I.product_of(raw)}")
-        device = FakeFM1(image, identity="FM-1_841", name="Vesper FM-1", after_write="FM-1_842")
+        device = FakeFM1(image, identity="FM-1_841", name="Vesper FM-1", after_write="FM-1_843")
         rc, out, err = cli([str(clean), "--yes"], device)
-        ok(rc == 0 and device.bad == 0 and device.upgrades == 2 and "FM-1_842" in out,
-           "built ROM: simulated update from Vesper 1.1 through loader to 1.2")
+        ok(rc == 0 and device.bad == 0 and device.upgrades == 2 and "FM-1_843" in out,
+           "built ROM: simulated update from Vesper 1.1 through loader to 1.3")
 
 
 wire()
