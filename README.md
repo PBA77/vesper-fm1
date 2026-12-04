@@ -12,12 +12,74 @@ Turn a held chord into a bowed string, a cloud of grains or a ringing metal plat
 
 ## Hear the instrument
 
-Both tracks are one-minute stereo performances recorded directly from the FM-1 over USB. The previews use the onboard effects and a fixed playback gain.
+Press play on a waveform to hear the recording. The first five performances are stereo captures from the FM-1 with its onboard effects. The last two show how the instrument sits in a Logic Pro arrangement.
 
-| Recording | What to listen for |
-| --- | --- |
-| [Coil Resonance · MP3](https://github.com/PBA77/vesper-fm1/releases/download/v0.9/coil-resonance.mp3) | An acid bass line at 126 BPM. Between 0:19 and 0:31 the resonant filter opens across the accents. |
-| [Magnetic Undertow · MP3](https://github.com/PBA77/vesper-fm1/releases/download/v0.9/magnetic-undertow-clear.mp3) | Cinder Cello and Tape Lantern move under a sustained upper line. The stereo motion comes from the resonators, grains and tape returns. |
+**Coil Resonance** · 1:00 · A 126 BPM acid loop. Listen to the resonant filter open on the accents between 0:19 and 0:31. [Download MP3](https://github.com/PBA77/vesper-fm1/releases/download/v0.9/coil-resonance.mp3)
+
+https://github.com/user-attachments/assets/cae869fb-49ed-4418-af7e-66ea41a3fe46
+
+**Magnetic Undertow** · 1:00 · Cinder Cello and Tape Lantern play a low seven-eighth-note pulse under a sustained upper line. [Download MP3](https://github.com/PBA77/vesper-fm1/releases/download/v0.9/magnetic-undertow-clear.mp3)
+
+https://github.com/user-attachments/assets/89a1120a-25b4-4dd0-8eeb-635c73a5b5b9
+
+<details>
+<summary><strong>Three more hardware performances</strong> · Blackwater Beacon, Obsidian Relay, Halo Below Ice</summary>
+
+**Blackwater Beacon** · 1:00 · Low Deep Mooring notes and a sparse Glass Needles figure ring into Dark Hall.
+
+https://github.com/user-attachments/assets/fd2468b0-3250-403c-a5a0-00565bc81c65
+
+**Obsidian Relay** · 1:00 · Basalt Organ and Pulse Lattice leave gaps for the tempo-synced Shatter repeats.
+
+https://github.com/user-attachments/assets/571f2ad7-7c1a-49cb-a1c8-c733d91348e9
+
+**Halo Below Ice** · 1:00 · Velvet Eclipse and Salt Chimes build suspended chords above a slow bass heartbeat.
+
+https://github.com/user-attachments/assets/7b088e41-60ba-4021-af0f-ef977abf2b34
+
+</details>
+
+<details>
+<summary><strong>Two Logic Pro arrangements</strong> · Sunken Observatory, Stillwater</summary>
+
+**Sunken Observatory** · 0:58 · Layered hardware takes, cinematic percussion and Logic effects.
+
+https://github.com/user-attachments/assets/82d4a24e-c4a6-4911-a109-e7e0b32c66bd
+
+**Stillwater** · 1:36 · A single chord unfolds across bowed, low and airy Vesper parts with a slow percussion pulse.
+
+https://github.com/user-attachments/assets/0cef5ee8-2056-43e7-b641-ce5388d23bea
+
+</details>
+
+### Five single notes
+
+One key press per clip, played on firmware 0.9 at MIDI velocity 98. Each recording isolates one factory preset on layer A, includes its own effect tail and uses a fixed playback gain. Notes are named with middle C as C4.
+
+<details open>
+<summary><strong>Hear the five presets</strong></summary>
+
+**Deep Mooring** · C3 · A low drone held for 3.8 seconds.
+
+https://github.com/user-attachments/assets/328962dc-752e-4d32-aef6-d86fb2ca9676
+
+**Glass Needles** · A4 · A quarter-second strike with a long tape tail.
+
+https://github.com/user-attachments/assets/0e5825b8-4eb7-43b4-bc7b-44a05d5da5f9
+
+**Cinder Cello** · F3 · A bowed note held for just over three seconds.
+
+https://github.com/user-attachments/assets/6c99bc4b-04d2-49e4-b9da-e44e0c94fdcf
+
+**Pulse Lattice** · D3 · One held note feeds the rhythmic Shatter effect.
+
+https://github.com/user-attachments/assets/d7b51f55-34e9-491d-970f-29515c7b5672
+
+**Salt Chimes** · C5 · A short high chime rings into Dark Hall.
+
+https://github.com/user-attachments/assets/e539d259-dec9-4d24-966e-dedf67ebe841
+
+</details>
 
 ## Install and play
 
