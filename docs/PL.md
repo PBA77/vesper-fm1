@@ -4,6 +4,8 @@ Vesper to dwuwarstwowy syntezator parafoniczny z 32 presetami, rezonatorami, gra
 
 **[Pobierz instalator z ROM-em](https://github.com/PBA77/vesper-fm1/releases/download/v0.9/vesper-fm1-installer.zip)** · [Sam ROM](https://github.com/PBA77/vesper-fm1/releases/download/v0.9/vesper-0.9.fwsc)
 
+[▶ Posłuchaj Vespera](https://pba77.github.io/vesper-fm1/) · Pięć nagrań z modułu, dwie aranżacje z Logic Pro i pięć pojedynczych brzmień.
+
 ## Wgrywanie
 
 1. Aktualizacja zastępuje obecny firmware. Aby zachować możliwość przywrócenia także zapisanych danych, wykonaj pełną kopię swojego FM-1. [M-Flasher](https://github.com/jvitkauskas/m-flasher)

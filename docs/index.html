@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101713">
+  <title>Vesper · Listening room</title>
+  <link rel="icon" href="listen/panel.png">
+  <link rel="stylesheet" href="listen/player.css">
+  <script defer src="listen/player.js"></script>
+</head>
+<body>
+  <main>
+    <header><h1>Vesper <span>/ Listening room</span></h1><a href="https://github.com/PBA77/vesper-fm1#hear-the-instrument">Repository ↗</a></header>
+    <section class="deck" aria-label="Audio player">
+      <div class="record" aria-live="polite">
+        <h2 id="now">Coil Resonance</h2>
+        <p id="detail">126 BPM · resonant acid bass</p>
+      </div>
+      <audio controls preload="metadata" src="listen/audio/coil-resonance.mp3" aria-label="Recording playback"></audio>
+      <p id="error" role="status" hidden></p>
+    </section>
+    <nav aria-label="Recording collections">
+      <button type="button" aria-controls="demos" aria-pressed="true">Demos <small>7</small></button>
+      <button type="button" aria-controls="notes" aria-pressed="false">Single notes <small>5</small></button>
+    </nav>
+    <section id="demos" aria-label="Demos">
+      <p>Five stereo performances from the FM-1, followed by two Logic Pro arrangements.</p>
+      <ol>
+        <li><button type="button" class="track" data-file="coil-resonance" data-detail="126 BPM · resonant acid bass" aria-current="true"><span class="title">Coil Resonance</span><span class="duration">1:00</span></button></li>
+        <li><button type="button" class="track" data-file="magnetic-undertow" data-detail="Cinder Cello + Tape Lantern · tape"><span class="title">Magnetic Undertow</span><span class="duration">1:00</span></button></li>
+        <li><button type="button" class="track" data-file="blackwater-beacon" data-detail="Deep Mooring + Glass Needles · dark hall"><span class="title">Blackwater Beacon</span><span class="duration">1:00</span></button></li>
+        <li><button type="button" class="track" data-file="obsidian-relay" data-detail="Basalt Organ + Pulse Lattice · shatter"><span class="title">Obsidian Relay</span><span class="duration">1:00</span></button></li>
+        <li><button type="button" class="track" data-file="halo-below-ice" data-detail="Velvet Eclipse + Salt Chimes · dark hall"><span class="title">Halo Below Ice</span><span class="duration">1:00</span></button></li>
+        <li><button type="button" class="track" data-file="sunken-observatory" data-detail="Arranged in Logic Pro · cinematic percussion"><span class="title">Sunken Observatory</span><span class="duration">0:58</span></button></li>
+        <li><button type="button" class="track" data-file="stillwater" data-detail="Arranged in Logic Pro · one-chord ambient"><span class="title">Stillwater</span><span class="duration">1:36</span></button></li>
+      </ol>
+    </section>
+    <section id="notes" aria-label="Single notes" hidden>
+      <p>One key press per factory preset, recorded at velocity 98 with its onboard effect tail.</p>
+      <ol>
+        <li><button type="button" class="track" data-file="deep-mooring" data-detail="Factory preset · single note C3"><span class="title">Deep Mooring</span><span class="duration">0:10</span></button></li>
+        <li><button type="button" class="track" data-file="glass-needles" data-detail="Factory preset · single note A4"><span class="title">Glass Needles</span><span class="duration">0:10</span></button></li>
+        <li><button type="button" class="track" data-file="cinder-cello" data-detail="Factory preset · single note F3"><span class="title">Cinder Cello</span><span class="duration">0:06</span></button></li>
+        <li><button type="button" class="track" data-file="pulse-lattice" data-detail="Factory preset · single note D3"><span class="title">Pulse Lattice</span><span class="duration">0:04</span></button></li>
+        <li><button type="button" class="track" data-file="salt-chimes" data-detail="Factory preset · single note C5"><span class="title">Salt Chimes</span><span class="duration">0:10</span></button></li>
+      </ol>
+    </section>
+  </main>
+</body>
+</html>
