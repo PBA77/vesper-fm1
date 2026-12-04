@@ -7,4 +7,4 @@ if ! command -v python3 >/dev/null 2>&1; then
 fi
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
-exec .venv/bin/python fm1_install.py vesper-1.1.fwsc
+exec .venv/bin/python fm1_install.py vesper-1.2.fwsc

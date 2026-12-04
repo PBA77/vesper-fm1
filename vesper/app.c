@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #define APP_NAME "VESPER"
 #define VESPER_USB_PRODUCT 1
+#define STORE_MAGIC 0x52505356u  /* VSPR */
 #define FM1_USB_PRE_MASTER 1
 #define HALF_FRAMES 128u
 #define CV_MAX (240u * 64u)
@@ -11,10 +12,11 @@ static void poll_notes(void);
 #include "output_fx.h"
 #include "master_filter.h"
 
-enum { HOME, EFFECTS, ENVELOPE, SEQUENCER, OUTPUT_FX_PAGE, LAYERS_PAGE, FILTER_PAGE, PAGE_COUNT };
+enum { HOME, EFFECTS, ENVELOPE, SEQUENCER, OUTPUT_FX_PAGE, LAYERS_PAGE, FILTER_PAGE, SCENES_PAGE, PAGE_COUNT };
 enum { STEPS = 8, REST = 128 };
 typedef struct { uint8_t note, motion; } Step;
-static Step pattern[STEPS] = {
+static Step pattern[STEPS];
+static const Step initial_pattern[STEPS] = {
     {43, 35}, {REST, 96}, {50, 67}, {55, 115},
     {46, 20}, {REST, 118}, {53, 78}, {REST, 57},
 };
@@ -34,7 +36,7 @@ static uint32_t worker_jobs, audio_peak, audio_overruns, fx_peaks[OUTPUT_MODES];
 #define unlock_audio(flags) irq_restore(flags)
 #endif
 
-static uint8_t edit_layer, layer_mix;
+static uint8_t edit_layer, layer_mix, fx_lock;
 static int32_t mix_q14;
 
 #ifndef DINGHY_HOST
@@ -88,13 +90,20 @@ static void load_patch(unsigned which, unsigned id)
     layer->preset = (uint8_t)id;
     for (unsigned i = 0; i < PARAMETERS; ++i)
         layer->params[i] = patch->values[i];
-    if (which == 0 && patch->output >= 0) {
+    if (which == 0 && !fx_lock && patch->output >= 0) {
         output_mode = (uint8_t)patch->output;
         for (unsigned i = 0; i < FX_KNOBS; ++i)
             output_knobs[output_mode][i] = patch->output_values[i];
     }
     unlock_audio(flags);
     dirty = 1;
+}
+
+static void browse_patch(unsigned which, int turn)
+{
+    unsigned current = layers[which].preset;
+    unsigned next = (unsigned)bound((int)current + turn, 0, PATCH_COUNT - 1);
+    if (next != current) load_patch(which, next);
 }
 
 static void set_parameter(unsigned which, unsigned index, int value)
@@ -325,6 +334,8 @@ static int vale_frame(const uint8_t *frame, uint32_t n)
 }
 #endif
 
+#include "scenes.h"
+
 static void controls(void)
 {
     uint32_t released;
@@ -338,7 +349,7 @@ static void controls(void)
         dirty = 1;
     }
     int program = fm1_enc_take(ENC_PRESETS);
-    if (program) load_patch(edit_layer, bound(layers[edit_layer].preset + program, 0, PATCH_COUNT - 1));
+    if (program) browse_patch(edit_layer, program);
     int section = fm1_enc_take(ENC_ALGORITHM);
     if (section) page = (uint8_t)bound(page + section, HOME, PAGE_COUNT - 1);
     if (buttons & ((1u << BTN_HOME) | (1u << BTN_LFO))) page = HOME;
@@ -347,16 +358,31 @@ static void controls(void)
     if (buttons & (1u << BTN_SEQ)) page = SEQUENCER;
     if (buttons & (1u << BTN_ARP)) page = LAYERS_PAGE;
     if (buttons & (1u << BTN_GLO)) page = page == OUTPUT_FX_PAGE ? FILTER_PAGE : OUTPUT_FX_PAGE;
+    if (buttons & (1u << BTN_SAVE)) {
+        if (page == SCENES_PAGE) scene_status = save_scene();
+        else { page = SCENES_PAGE; scene_status = 0; }
+    }
     if (buttons & (1u << BTN_PLAY)) transport(!running);
     if (buttons & (1u << BTN_REC)) {
         page = SEQUENCER;
         recording ^= 1u;
         fm1_led_key(BTN_REC, recording);
     }
-    if (page == SEQUENCER && (buttons & (1u << BTN_EDIT))) step_write(REST);
+    if (buttons & (1u << BTN_EDIT)) {
+        if (page == SEQUENCER) step_write(REST);
+        if (page == OUTPUT_FX_PAGE) fx_lock ^= 1u;
+    }
     if (buttons || section) dirty = 1;
 
-    int select = fm1_enc_take(ENC_SELECT) + ((buttons >> BTN_SEL) & 1u);
+    int select = fm1_enc_take(ENC_SELECT);
+    if (page == SCENES_PAGE) {
+        if (select) {
+            scene_slot = (unsigned)bound((int)scene_slot + select, 0, USER_SCENES);
+            scene_status = 0;
+            dirty = 1;
+        }
+        if (buttons & (1u << BTN_SEL)) scene_status = recall_scene();
+    } else select += (buttons >> BTN_SEL) & 1u;
     if (select && page == SEQUENCER) {
         cursor = (uint8_t)((cursor + select) & (STEPS - 1));
         dirty = 1;
@@ -368,8 +394,9 @@ static void controls(void)
     for (unsigned i = 0; i < 4; ++i) {
         int turn = fm1_enc_take(ENC_KNOB1 + i);
         if (!turn) continue;
+        if (page == SCENES_PAGE) continue;
         if (page == LAYERS_PAGE) {
-            if (i < 2) load_patch(i, bound(layers[i].preset + turn, 0, PATCH_COUNT - 1));
+            if (i < 2) browse_patch(i, turn);
             else if (i == 2) set_layer_mix(layer_mix + turn * 2);
             else { edit_layer = turn > 0; dirty = 1; }
         } else if (page == FILTER_PAGE) {
@@ -471,14 +498,14 @@ static void panel_draw(void)
     static const char *const filter_labels[] = {"LOW CUT", "CUTOFF", "RESO", "DRIVE"};
     static const char *const effect_cells[] = {"OFF", "TAPE", "HALL", "SHATTER"};
     static const uint16_t accents[] = {MOSS, GOLD, RGB(149, 220, 218), RGB(233, 170, 214)};
-    static uint8_t last_page = 255, last_mode = 255;
+    static uint8_t last_page = 255, last_mode = 255, last_lock;
     static uint32_t last_header = 0xffffffffu;
     static unsigned last_values[4];
 
     dirty = 0;
     unsigned current = page, mode = output_mode;
     unsigned is_fx = current == OUTPUT_FX_PAGE;
-    unsigned changed = current != last_page || (is_fx && mode != last_mode);
+    unsigned changed = current != last_page || (is_fx && (mode != last_mode || fx_lock != last_lock));
     uint16_t accent = is_fx ? accents[mode] : MOSS;
     unsigned preset = layers[edit_layer].preset;
     uint32_t header = ((uint32_t)edit_layer << 15) | ((uint32_t)(octave + 2) << 9) | ((uint32_t)preset << 2) | (recording << 1) | running;
@@ -499,6 +526,26 @@ static void panel_draw(void)
         cv_blit(0, 0);
     }
 
+    if (current == SCENES_PAGE) {
+        panel_background(55, 32);
+        cv_text(13, 8, &FONT_S, "SCENES", GOLD);
+        cv_blit(0, 55);
+        panel_background(87, 54);
+        char user[] = "User 1";
+        user[5] += (char)(scene_slot ? scene_slot - 1u : 0u);
+        cv_text(13, 3, &FONT_S, scene_slot ? "USER MEMORY" : "FACTORY", MUTED);
+        cv_text(13, 23, &FONT_S, scene_slot ? user : "Wood & Bow", PAPER);
+        cv_blit(0, 87);
+        panel_background(141, 54);
+        cv_text(13, 3, &FONT_S, "Turn SELECT for slot", MUTED);
+        cv_text(13, 25, &FONT_S, scene_slot ? "SEL load  /  SAVE write" : "SEL load", PAPER);
+        cv_blit(0, 141);
+        panel_background(195, 45);
+        if (scene_status) cv_text(13, 12, &FONT_S, scene_status, GOLD);
+        cv_blit(0, 195);
+        last_page = current;
+        return;
+    }
     if (current == LAYERS_PAGE) {
         panel_background(55, 25);
         cv_text(13, 8, &FONT_S, "LAYERS", GOLD);
@@ -523,7 +570,10 @@ static void panel_draw(void)
         panel_background(55, 25);
         cv_rect(13, 4, 14, 1, accent);
         cv_text(13, 8, &FONT_S, is_fx ? output_names[mode] : current == FILTER_PAGE ? "FILTER" : pages[current], accent);
-        if (is_fx) cv_text(227 - text_w(&FONT_S, "OUTPUT FX"), 8, &FONT_S, "OUTPUT FX", MUTED);
+        if (is_fx) {
+            const char *lock_label = fx_lock ? "EDIT: LOCK ON" : "EDIT: LOCK OFF";
+            cv_text(227 - text_w(&FONT_S, lock_label), 8, &FONT_S, lock_label, fx_lock ? GOLD : MUTED);
+        }
         cv_blit(0, 55);
     }
 
@@ -595,10 +645,12 @@ static void panel_draw(void)
     cv_blit(0, 196);
     last_page = (uint8_t)current;
     last_mode = (uint8_t)mode;
+    last_lock = fx_lock;
 }
 
 static void app_main(void)
 {
+    memcpy(pattern, initial_pattern, sizeof pattern);
     for (unsigned l = 0; l < 2; ++l) {
         Layer *layer = &layers[l];
         layer->memory = &texture_memory[l];

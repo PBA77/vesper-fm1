@@ -39,8 +39,8 @@ SDK_SHA256 = {
 
 SCREEN_NAME = "VESPER"
 SCREEN_COLOUR = 0x6EBC
-PRODUCT = "FM-1_841"
-VERSION = "1.1"
+PRODUCT = "FM-1_842"
+VERSION = "1.2"
 
 
 def toolchain():
@@ -270,7 +270,7 @@ def mmio_check(extra=()):
 def main():
     global PRODUCT, VERSION
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--release", default="1.1", help="firmware version, for example 1.1")
+    ap.add_argument("--release", default=VERSION, help="firmware version, for example 1.2")
     ap.add_argument("--sdk", type=Path, help="JieLi SDK checkout (default: $AC79_SDK)")
     args = ap.parse_args()
     if not re.fullmatch(r"[0-9]\.[0-9]", args.release):
