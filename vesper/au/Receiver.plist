@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleIdentifier</key><string>pl.pwm.vesper.audio</string>
+  <key>CFBundleName</key><string>Vesper TI Audio</string>
+  <key>CFBundleExecutable</key><string>VesperTIAudio</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleVersion</key><string>0.1.1</string>
+  <key>CFBundleShortVersionString</key><string>0.1.1</string>
+  <key>LSMinimumSystemVersion</key><string>12.0</string>
+  <key>NSMicrophoneUsageDescription</key><string>Vesper TI Audio reads the Vesper FM-1 USB stereo input for the Vesper TI instrument. It captures only the connected Vesper FM-1.</string>
+</dict></plist>

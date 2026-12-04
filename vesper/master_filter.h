@@ -1,0 +1,80 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* Shared stereo low-pass before the output FX and two-pole low cut after them. */
+enum { LOW_CUT, CUTOFF, RESO, DRIVE, FILTER_CONTROLS };
+static uint8_t filter_knobs[FILTER_CONTROLS] = {0, 127, 0, 0};
+static int32_t ic_band[2], ic_low[2], dc_stage[2][2];
+static int32_t last_cut = 127 * 256, last_q, last_drive, last_hp, lp_mix, hp_mix;
+
+static inline int32_t filter_mul(int32_t value, int32_t q14)
+{
+    return (value * q14 + 8192) >> 14;
+}
+
+/* Twelve fractional state bits prevent high-Q limit cycles on a silent input. */
+static inline int32_t filter_state_mul(int32_t value, int32_t q14)
+{
+    return (int32_t)(((int64_t)value * q14 + 8192) >> 14);
+}
+
+static void filter_lowpass(int32_t *out, unsigned n)
+{
+    int target = filter_knobs[CUTOFF] < 127 ? 128 : 0;
+    last_cut = slew(last_cut, filter_knobs[CUTOFF] * 256, 1);
+    last_q = slew(last_q, filter_knobs[RESO] * 256, 1);
+    last_drive = slew(last_drive, filter_knobs[DRIVE] * 256, 1);
+    if (!target && !lp_mix) return;
+    /* Trapezoidal state-variable filter. Interpolate g between adjacent MIDI values.
+     * Q ranges from 0.75 to 18. The two integrators keep their state in Q12. */
+    unsigned pos = (unsigned)last_cut >> 8;
+    int32_t g = cutoff_g[pos] + ((cutoff_g[pos + 1] - cutoff_g[pos]) * (last_cut & 255) >> 8);
+    int32_t inverse = 127 - (last_q >> 8);
+    int32_t k = 910 + (inverse * inverse * 20935 >> 14);
+    int32_t a1 = 268435456 / (16384 + filter_mul(g, g + k));
+    int32_t a2 = filter_mul(g, a1), a3 = filter_mul(g, a2);
+    int drive = last_drive >> 8;
+    for (unsigned i = 0; i < n; ++i) {
+        lp_mix += (lp_mix < target) - (lp_mix > target);
+        for (unsigned ch = 0; ch < 2; ++ch) {
+            int32_t dry = out[2*i+ch];
+            int32_t driven = dry;
+            if (drive) {
+                /* A progressively driven, soft-clipped input supplies upper partials. */
+                int32_t hot = soft_limit((dry * (16 + 2 * drive) >> 4) * 3) / 3;
+                driven += ((hot - dry) * drive) >> 7;
+            }
+            int32_t d = driven * 4096 - ic_low[ch];
+            int32_t bp = filter_state_mul(ic_band[ch], a1) + filter_state_mul(d, a2);
+            int32_t low = ic_low[ch] + filter_state_mul(ic_band[ch], a2) + filter_state_mul(d, a3);
+            ic_band[ch] = bound(2 * bp - ic_band[ch], -60000 * 4096, 60000 * 4096);
+            ic_low[ch] = bound(2 * low - ic_low[ch], -60000 * 4096, 60000 * 4096);
+            int32_t filtered = soft_limit((low + 2048) >> 12);
+            out[2*i+ch] = dry + ((filtered - dry) * lp_mix >> 7);
+        }
+    }
+    if (!lp_mix) {
+        ic_band[0] = ic_band[1] = 0;
+        ic_low[0] = ic_low[1] = 0;
+    }
+}
+
+static void filter_lowcut(int32_t *out, unsigned n)
+{
+    unsigned knob = filter_knobs[LOW_CUT];
+    int target = knob ? 128 : 0;
+    last_hp = slew(last_hp, lowcut_pole[knob], 2);
+    if (!target && !hp_mix) return;
+    for (unsigned i = 0; i < n; ++i) {
+        hp_mix += (hp_mix < target) - (hp_mix > target);
+        for (unsigned ch = 0; ch < 2; ++ch) {
+            int32_t dry = out[2*i+ch], v = dry;
+            for (unsigned stage = 0; stage < 2; ++stage) {
+                int32_t *state = &dc_stage[ch][stage];
+                /* Q8 low-pass memory allows precise tracking even below 40 Hz. */
+                *state += ((v - (*state >> 8)) * last_hp) >> 7;
+                v -= *state >> 8;
+            }
+            out[2*i+ch] = soft_limit(dry + ((v - dry) * hp_mix >> 7));
+        }
+    }
+    if (!hp_mix) memset(dc_stage, 0, sizeof dc_stage);
+}
