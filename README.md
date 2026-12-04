@@ -4,6 +4,8 @@ Turn a held chord into a bowed string, a cloud of grains or a ringing metal plat
 
 **[Download the installer kit · v1.1](https://github.com/PBA77/vesper-fm1/releases/download/v1.1/vesper-fm1-installer.zip)**　·　[ROM only](https://github.com/PBA77/vesper-fm1/releases/download/v1.1/vesper-1.1.fwsc)　·　[Installation guide](docs/INSTALL.md)　·　[Instrukcja po polsku](docs/PL.md)
 
+The 1.2 development build adds per-note decay on four struck sounds, a smoother resonant filter and a **SAVE** page with four user scenes. Try **SAVE → Wood & Bow → SEL**, then sweep the A/B mix from Hollow Marimba to Cinder Cello. The downloads above are the stable 1.1 release. [Controls and scenes](docs/CONTROLS.md) · [Build the test firmware](docs/BUILD.md)
+
 <p align="center">
   <img src="docs/images/layers.png" width="30%" alt="FM-1 showing Cinder Cello and Tape Lantern on the Layers page">
   <img src="docs/images/effect.png" width="30%" alt="FM-1 showing the shared output effect controls">

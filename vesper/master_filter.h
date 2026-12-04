@@ -5,6 +5,18 @@ static uint8_t filter_knobs[FILTER_CONTROLS] = {0, 127, 0, 0};
 static int32_t ic_band[2], ic_low[2], dc_stage[2][2];
 static int32_t last_cut = 127 * 256, last_q, last_drive, last_hp, lp_mix, hp_mix;
 
+typedef struct { int32_t a1, a2, a3; } FilterCoefficients;
+static FilterCoefficients previous_coefficients;
+static int32_t resonance_peak;
+
+/* Eight fractional bits keep slow control changes moving within an audio block. */
+static inline int32_t filter_step(int32_t from, int32_t to, unsigned frames)
+{
+    int32_t delta = (to - from) * 256;
+    if (frames == HALF_FRAMES) return delta / (int32_t)HALF_FRAMES;
+    return delta / (int32_t)frames;
+}
+
 static int32_t drive_previous_in[2], drive_previous_wet[2], drive_previous_half[2];
 
 static inline int32_t drive_shape(int32_t sample, int gain)
@@ -28,6 +40,8 @@ static inline int32_t filter_state_mul(int32_t value, int32_t q14)
 
 static void filter_lowpass(int32_t *out, unsigned n)
 {
+    if (!n) return;
+    int32_t drive_start = last_drive;
     int target = filter_knobs[CUTOFF] < 127 ? 128 : 0;
     last_cut = slew(last_cut, filter_knobs[CUTOFF] * 256, 1);
     last_q = slew(last_q, filter_knobs[RESO] * 256, 1);
@@ -43,13 +57,35 @@ static void filter_lowpass(int32_t *out, unsigned n)
      * Q ranges from 0.75 to 18. The two integrators keep their state in Q12. */
     unsigned pos = (unsigned)last_cut >> 8;
     int32_t g = cutoff_g[pos] + ((cutoff_g[pos + 1] - cutoff_g[pos]) * (last_cut & 255) >> 8);
-    int32_t inverse = 127 - (last_q >> 8);
-    int32_t k = 910 + (inverse * inverse * 20935 >> 14);
+    int32_t inverse = 127 * 256 - last_q;
+    int32_t k = 910 + (int32_t)(((int64_t)inverse * inverse * 20935) >> 30);
+    /* Strong resonant signals can drive the integrators into their safety
+     * clamps even with DRIVE off. Increase damping only when the measured
+     * band-pass level needs headroom. Both channels share one detector. */
+    if (k < 16384 && resonance_peak > 14000)
+        k += bound((resonance_peak - 14000) * 2, 0, 16384 - k);
+    int32_t block_peak = 0;
     int32_t a1 = 268435456 / (16384 + filter_mul(g, g + k));
     int32_t a2 = filter_mul(g, a1), a3 = filter_mul(g, a2);
-    int drive = last_drive >> 8;
-    int gain = 128 + 2 * drive;
+    /* A control jump at each 128-frame boundary modulates the resonant tail.
+     * Interpolate the stable TPT coefficients and drive between block endpoints. */
+    FilterCoefficients end = {a1, a2, a3};
+    FilterCoefficients start = lp_mix ? previous_coefficients : end;
+    previous_coefficients = end;
+    int32_t a1_ramp = start.a1 * 256, a2_ramp = start.a2 * 256, a3_ramp = start.a3 * 256;
+    int32_t step1 = filter_step(start.a1, a1, n), step2 = filter_step(start.a2, a2, n);
+    int32_t step3 = filter_step(start.a3, a3, n), drive_ramp = drive_start * 256;
+    int32_t drive_step = filter_step(drive_start, last_drive, n);
     for (unsigned i = 0; i < n; ++i) {
+        a1_ramp += step1;
+        a2_ramp += step2;
+        a3_ramp += step3;
+        drive_ramp += drive_step;
+        a1 = (a1_ramp + 128) >> 8;
+        a2 = (a2_ramp + 128) >> 8;
+        a3 = (a3_ramp + 128) >> 8;
+        int32_t drive = drive_ramp >> 8;
+        int gain = 128 + ((drive + 64) >> 7);
         lp_mix += (lp_mix < target) - (lp_mix > target);
         for (unsigned ch = 0; ch < 2; ++ch) {
             int32_t dry = out[2*i+ch];
@@ -68,11 +104,13 @@ static void filter_lowpass(int32_t *out, unsigned n)
                 int32_t smooth = (drive_previous_half[ch] + 2 * half1 + half2) >> 2;
                 drive_previous_wet[ch] = wet;
                 drive_previous_half[ch] = half2;
-                driven += ((smooth - dry) * drive) >> 7;
+                driven += ((smooth - dry) * drive) >> 15;
             }
             drive_previous_in[ch] = dry;
             int32_t d = driven * 4096 - ic_low[ch];
             int32_t bp = filter_state_mul(ic_band[ch], a1) + filter_state_mul(d, a2);
+            int32_t magnitude = bp < 0 ? -bp : bp;
+            if (magnitude > block_peak) block_peak = magnitude;
             int32_t low = ic_low[ch] + filter_state_mul(ic_band[ch], a2) + filter_state_mul(d, a3);
             ic_band[ch] = bound(2 * bp - ic_band[ch], -60000 * 4096, 60000 * 4096);
             ic_low[ch] = bound(2 * low - ic_low[ch], -60000 * 4096, 60000 * 4096);
@@ -80,7 +118,11 @@ static void filter_lowpass(int32_t *out, unsigned n)
             out[2*i+ch] = dry + ((filtered - dry) * lp_mix >> 7);
         }
     }
+    int32_t decaying_peak = resonance_peak - ((resonance_peak + 31) >> 5);
+    block_peak >>= 12;
+    resonance_peak = block_peak > decaying_peak ? block_peak : decaying_peak;
     if (!lp_mix) {
+        resonance_peak = 0;
         ic_band[0] = ic_band[1] = 0;
         ic_low[0] = ic_low[1] = 0;
     }
@@ -88,18 +130,23 @@ static void filter_lowpass(int32_t *out, unsigned n)
 
 static void filter_lowcut(int32_t *out, unsigned n)
 {
+    if (!n) return;
     unsigned knob = filter_knobs[LOW_CUT];
     int target = knob ? 128 : 0;
+    int32_t start = last_hp;
     last_hp = slew(last_hp, lowcut_pole[knob], 2);
     if (!target && !hp_mix) return;
+    int32_t ramp = start * 256, step = filter_step(start, last_hp, n);
     for (unsigned i = 0; i < n; ++i) {
+        ramp += step;
+        int32_t pole = (ramp + 128) >> 8;
         hp_mix += (hp_mix < target) - (hp_mix > target);
         for (unsigned ch = 0; ch < 2; ++ch) {
             int32_t dry = out[2*i+ch], v = dry;
             for (unsigned stage = 0; stage < 2; ++stage) {
                 int32_t *state = &dc_stage[ch][stage];
                 /* Q8 low-pass memory allows precise tracking even below 40 Hz. */
-                *state += ((v - (*state >> 8)) * last_hp) >> 7;
+                *state += ((v - (*state >> 8)) * pole) >> 7;
                 v -= *state >> 8;
             }
             out[2*i+ch] = soft_limit(dry + ((v - dry) * hp_mix >> 7));

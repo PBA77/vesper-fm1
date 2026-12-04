@@ -12,13 +12,24 @@ typedef struct {
     uint8_t values[PARAMETERS];
     int8_t output;
     uint8_t output_values[4];
+    uint16_t amplitude_loss, fm_loss;    /* exponential loss per sample, Q24 */
+    uint8_t fm_bite;                     /* peak phase modulation from the strike */
 } Patch;
 
 static const Patch patches[] = {
-#define VESPER_PATCH(name, mr, br, d1, d2, d3, h, b, s, w, g, fm, cl, r, dr, t, da, sp, we, a, re, to, ex, fx, mix, time, regen, detail) \
-    {name, mr, br, {d1, d2, d3}, h, b, s, w, g, {fm, cl, r, dr, t, da, sp, we, a, re, to, ex}, fx, {mix, time, regen, detail}},
+/* Convert the struck programs' positive time constants to Q24 at compile time. */
+#define LOSS_PER_SAMPLE(ms) ((uint16_t)(16777216000ULL / (FS * (ms))))
+#define VESPER_PATCH(name, ...) VESPER_ENTRY(name, 0, 0, 0, __VA_ARGS__)
+#define VESPER_HIT(name, amp_ms, fm_ms, bite, ...) \
+    VESPER_ENTRY(name, LOSS_PER_SAMPLE(amp_ms), LOSS_PER_SAMPLE(fm_ms), bite, __VA_ARGS__)
+#define VESPER_ENTRY(name, amp_loss, fm_loss, bite, mr, br, d1, d2, d3, h, b, s, w, g, fm, cl, r, dr, t, da, sp, we, a, re, to, ex, fx, mix, time, regen, detail) \
+    {name, mr, br, {d1, d2, d3}, h, b, s, w, g, {fm, cl, r, dr, t, da, sp, we, a, re, to, ex}, fx, {mix, time, regen, detail}, \
+     amp_loss, fm_loss, bite},
 #include "presets.def"
+#undef VESPER_ENTRY
+#undef VESPER_HIT
 #undef VESPER_PATCH
+#undef LOSS_PER_SAMPLE
 };
 #define PATCH_COUNT (sizeof patches / sizeof patches[0])
 _Static_assert(PATCH_COUNT <= 128, "MIDI program numbers must fit in seven bits");
@@ -26,6 +37,7 @@ _Static_assert(PATCH_COUNT <= 128, "MIDI program numbers must fit in seven bits"
 typedef struct {
     uint32_t phase, mod_phase, body_phase, increment, age;
     int32_t level;
+    uint16_t amplitude, fm_strike;       /* velocity-scaled per-note envelopes, Q15 */
     uint8_t note, source, velocity;
 } Voice;
 
@@ -115,7 +127,10 @@ static void voice_on(Layer *layer, unsigned source, unsigned note, unsigned velo
     for (unsigned i = 0; i < VOICES; ++i) {
         Voice *v = &layer->voices[i];
         if (v->age && v->source == source && v->note == note) {
-            if (!v->velocity) strike_voice(layer, velocity);
+            if (!v->velocity || patches[layer->preset].amplitude_loss) {
+                strike_voice(layer, velocity);
+                v->amplitude = v->fm_strike = (uint16_t)(velocity * 255u);
+            }
             v->velocity = (uint8_t)velocity;
             return;
         }
@@ -138,8 +153,13 @@ static void voice_on(Layer *layer, unsigned source, unsigned note, unsigned velo
         if (!++layer->voice_age) ++layer->voice_age;
         strike_voice(layer, velocity);
         layer->voice_rng = random_next(layer->voice_rng);
+        /* In the struck patches the body often doubles the carrier. Starting
+         * them together keeps identical mallet hits from cancelling at random. */
+        uint32_t body_phase = patches[layer->preset].amplitude_loss
+                            ? layer->voice_rng : layer->voice_rng * 5u;
         *slot = (Voice){.increment = pitch_table[note], .age = layer->voice_age,
-                        .phase = layer->voice_rng, .mod_phase = layer->voice_rng * 3u, .body_phase = layer->voice_rng * 5u,
+                        .phase = layer->voice_rng, .mod_phase = layer->voice_rng * 3u, .body_phase = body_phase,
+                        .amplitude = (uint16_t)(velocity * 255u), .fm_strike = (uint16_t)(velocity * 255u),
                         .note = (uint8_t)note, .source = (uint8_t)source, .velocity = (uint8_t)velocity};
     }
 }
@@ -219,8 +239,17 @@ static unsigned prepare_render(Layer *layer, unsigned n)
     return held < 128;
 }
 
+/* Update once per audio block. The level slew and phase-depth ramp below
+ * smooth the transition between successive block targets. */
+static uint16_t decay_note(uint16_t level, unsigned loss_q24, unsigned n)
+{
+    unsigned block_loss = (loss_q24 * n + 256u) >> 9;
+    return (uint16_t)(level - ((level * block_loss + 32767u) >> 15));
+}
+
 static void render_source(Layer *layer, int16_t *send, unsigned n, unsigned gate)
 {
+    const Patch *patch = &patches[layer->preset];
     int32_t mix[HALF_FRAMES] = {0};
     for (unsigned j = 0; j < VOICES; ++j) {
         Voice *v = &layer->voices[j];
@@ -231,14 +260,31 @@ static void render_source(Layer *layer, int16_t *send, unsigned n, unsigned gate
         uint32_t body_inc = (uint32_t)bound((inc >> 10) * layer->render.body_ratio, 0, 1 << 28) << 2;
         int32_t depth = layer->render.fm_depth;
         int32_t harmonics = v->note < 96 ? layer->render.harmonics : 0;
-        if (v->note > 85) depth = depth * (150 - v->note) >> 6;
+        int32_t depth_end = depth;
+        if (patch->amplitude_loss) {
+            velocity = v->amplitude;
+            v->amplitude = decay_note(v->amplitude, patch->amplitude_loss, n);
+            if (!v->velocity && gate) {
+                int32_t fall = (layer->render.release * (int32_t)n) >> 8;
+                v->amplitude = (uint16_t)bound((int32_t)v->amplitude - fall, 0, 32767);
+            }
+            depth += (v->fm_strike * patch->fm_bite) >> 4;
+            v->fm_strike = decay_note(v->fm_strike, patch->fm_loss, n);
+            depth_end += (v->fm_strike * patch->fm_bite) >> 4;
+        }
+        if (v->note > 85) {
+            depth = depth * (150 - v->note) >> 6;
+            depth_end = depth_end * (150 - v->note) >> 6;
+        }
+        int32_t depth_step = patch->amplitude_loss ? (depth_end - depth) / (int32_t)n : 0;
         int32_t offset = (int32_t)(inc >> 16) * layer->render.drift;
         inc += (uint32_t)(j & 1 ? offset : -offset);
         body_inc -= (uint32_t)(offset / 2);
         for (unsigned i = 0; i < n; ++i) {
             v->level = slew(v->level, velocity, 7);
             int32_t mod = sine(v->mod_phase);
-            uint32_t phase = v->phase + (uint32_t)((mod >> 2) * depth);
+            uint32_t phase = v->phase + (uint32_t)(mod >> 2) * (uint32_t)depth;
+            depth += depth_step;
             int32_t carrier = sine(phase);
             int32_t overtones = overtone_table[phase >> 21];
             int32_t body = sine(v->body_phase);

@@ -10,7 +10,15 @@ Both layers receive the same notes, with four sounding notes shared across the k
 | SEQ | Tempo | Gate length | Step note | Step motion |
 | GLO → FILTER | Low cut | Cutoff | Resonance | Drive |
 
-**PRESETS** changes the edited layer. Selecting A recalls the shared effect when that preset specifies one. Selecting B preserves the current effect. The sequencer and edits live in RAM. On restart the instrument recalls the factory state.
+**PRESETS** changes the edited layer. Each A preset recalls its factory output effect, including bypass. Selecting B preserves the shared effect. On the **GLO → OUTPUT FX** page, press **EDIT** to toggle **FX Lock**. It keeps the current effect and its four settings while browsing A. You can still adjust the effect manually or recall a complete scene. The lock starts off after power-on.
+
+**Hollow Marimba**, **Amber Mallet**, **Glass Needles** and **Salt Chimes** have a separate decay for each note. Try an arpeggio while holding its first key. External MIDI velocity also shapes the brightness of each strike. **Low Lantern** starts as a dry, centered bass. **Velvet Eclipse** keeps a wide, sustained sound.
+
+## Scenes
+
+Press **SAVE** to open **SCENES**. Turn **SELECT** to choose **Wood & Bow** or **User 1–4**. Press **SEL** to recall the selected scene. Wood & Bow blends the dry attack of Hollow Marimba on A with Cinder Cello on B. Open **ARP → LAYERS** and turn knob 3 to move between them.
+
+To store a user scene, stop the sequencer, release the keys, choose a user slot and press **SAVE** on the scene page. Wait for **Scene saved**. Each slot stores both programs and their 24 macro settings, the A/B mix, master filter, active output effect and its four knobs, and the eight steps with tempo and gate. Flash writing can briefly interrupt an effect tail. The instrument powers on in its factory state. Your saved slots are available from **SCENES**.
 
 ## Effects and filters
 
