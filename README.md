@@ -12,7 +12,105 @@ Turn a held chord into a bowed string, a cloud of grains or a ringing metal plat
 
 ## Hear the instrument
 
-**[▶ Open the Vesper player](https://pba77.github.io/vesper-fm1/)** · Five hardware performances, two Logic Pro arrangements and five single-note preset previews.
+**Three presets in 38 seconds.** Cinder Cello opens with an FM sweep, Glass Needles bends its repeats with tape speed, and Basalt Organ closes with a resonant filter sweep. The stereo audio comes directly from the FM-1 over USB. The enlarged LCD is rendered by the firmware from the same MIDI performance.
+
+https://github.com/user-attachments/assets/c61bcf0d-7434-4e13-8824-c55fbbd9b158
+
+Expand a collection, choose a title and press play here. Use the speaker icon for sound. For continuous playback, [open the playlist](https://pba77.github.io/vesper-fm1/).
+
+<details>
+<summary><strong>Demos · 5 hardware performances and 2 Logic Pro arrangements</strong></summary>
+
+<details>
+<summary>Coil Resonance · 1:00</summary>
+
+https://github.com/user-attachments/assets/cae869fb-49ed-4418-af7e-66ea41a3fe46
+
+</details>
+
+<details>
+<summary>Magnetic Undertow · 1:00</summary>
+
+https://github.com/user-attachments/assets/89a1120a-25b4-4dd0-8eeb-635c73a5b5b9
+
+</details>
+
+<details>
+<summary>Blackwater Beacon · 1:00</summary>
+
+https://github.com/user-attachments/assets/fd2468b0-3250-403c-a5a0-00565bc81c65
+
+</details>
+
+<details>
+<summary>Obsidian Relay · 1:00</summary>
+
+https://github.com/user-attachments/assets/571f2ad7-7c1a-49cb-a1c8-c733d91348e9
+
+</details>
+
+<details>
+<summary>Halo Below Ice · 1:00</summary>
+
+https://github.com/user-attachments/assets/7b088e41-60ba-4021-af0f-ef977abf2b34
+
+</details>
+
+<details>
+<summary>Sunken Observatory · 0:58</summary>
+
+https://github.com/user-attachments/assets/82d4a24e-c4a6-4911-a109-e7e0b32c66bd
+
+</details>
+
+<details>
+<summary>Stillwater · 1:36</summary>
+
+https://github.com/user-attachments/assets/0cef5ee8-2056-43e7-b641-ce5388d23bea
+
+</details>
+
+</details>
+
+<details>
+<summary><strong>Single notes · 5 factory presets</strong></summary>
+
+<details>
+<summary>Deep Mooring · C3</summary>
+
+https://github.com/user-attachments/assets/328962dc-752e-4d32-aef6-d86fb2ca9676
+
+</details>
+
+<details>
+<summary>Glass Needles · A4</summary>
+
+https://github.com/user-attachments/assets/0e5825b8-4eb7-43b4-bc7b-44a05d5da5f9
+
+</details>
+
+<details>
+<summary>Cinder Cello · F3</summary>
+
+https://github.com/user-attachments/assets/6c99bc4b-04d2-49e4-b9da-e44e0c94fdcf
+
+</details>
+
+<details>
+<summary>Pulse Lattice · D3</summary>
+
+https://github.com/user-attachments/assets/d7b51f55-34e9-491d-970f-29515c7b5672
+
+</details>
+
+<details>
+<summary>Salt Chimes · C5</summary>
+
+https://github.com/user-attachments/assets/e539d259-dec9-4d24-966e-dedf67ebe841
+
+</details>
+
+</details>
 
 ## Install and play
 
