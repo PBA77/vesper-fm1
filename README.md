@@ -12,11 +12,11 @@ Turn a held chord into a bowed string, a cloud of grains or a ringing metal plat
 
 ## Hear the instrument
 
-**Vesper live · 1:23.** On the opening Velvet Eclipse chord, listen for the grain cloud swelling and drifting, then the resonators changing pitch and damping. At 0:21, Glass Needles leaves space for tape-speed bends between notes. At 0:36, Basalt Organ changes the spacing of its Shatter echoes and chops their tails. At 0:54, the **Layers** screen shows Iron Tide blending into Porcelain Wire. Both presets play the same repeating notes with one shared effect while the A/B mix moves from 0 to 127 over 14 seconds.
+**Vesper live · 1:23.** Coil Resonance opens the film with a 126 BPM acid bass line. The first 21 seconds come from the original FM-1 recording. Watch the cutoff jump on accented notes as the resonance rises. At 0:21, Glass Needles leaves space for tape-speed bends between notes. At 0:36, Basalt Organ changes the spacing of its Shatter echoes and chops their tails. At 0:54, the **Layers** screen shows Iron Tide blending into Porcelain Wire. Both presets play the same repeating notes with one shared effect while the A/B mix moves from 0 to 127 over 14 seconds.
 
 Stereo audio was recorded directly from the FM-1 over USB. The enlarged LCD is rendered by the firmware from the same MIDI performance.
 
-https://github.com/user-attachments/assets/8e1cfcfc-1661-4ae0-9fc2-2bd200622d4a
+https://github.com/user-attachments/assets/4e4df76a-cfad-4ffd-ae3c-00fb51167ef6
 
 Expand a collection, choose a title and press play here. Use the speaker icon for sound. For continuous playback, [open the playlist](https://pba77.github.io/vesper-fm1/).
 
