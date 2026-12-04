@@ -35,6 +35,8 @@ Path(sys.argv[1]).write_text(
         + (round(32767 * math.sin(math.tau * 3 * i / 2048)) >> 1) for i in range(2048)])
     + array("pitch_table", "uint32_t", [round(frequency * (2 ** 32) / RATE) for frequency in hz])
     + array("period_table", "uint32_t", [round(RATE * 256 / frequency) for frequency in hz])
+    # Signed PCM16, driven up to 3x. One entry per 128 units plus the interpolation endpoint.
+    + array("drive_curve", "int16_t", [round(8192 * math.tanh(i / 96)) for i in range(-768, 769)])
     + array("cutoff_g", "int16_t", [round(16384 * math.tan(math.pi * 75 * 88 ** (min(i, 127) / 127) / RATE)) for i in range(129)])
     + array("lowcut_pole", "uint16_t", [round(32768 * (1 - math.exp(-math.tau * (25 + 195 * (max(0, i - 1) / 126) ** 2) / RATE))) for i in range(128)])
     + array("panel_palette", "uint16_t", colors)

@@ -5,6 +5,16 @@ static uint8_t filter_knobs[FILTER_CONTROLS] = {0, 127, 0, 0};
 static int32_t ic_band[2], ic_low[2], dc_stage[2][2];
 static int32_t last_cut = 127 * 256, last_q, last_drive, last_hp, lp_mix, hp_mix;
 
+static int32_t drive_previous_in[2], drive_previous_wet[2];
+
+static inline int32_t drive_shape(int32_t sample, int gain)
+{
+    /* gain is Q7 (1x..3x). Both the input and the midpoint are within PCM16. */
+    int32_t biased = ((sample * gain) >> 7) + 98304;
+    unsigned i = (unsigned)biased >> 7;
+    return drive_curve[i] + ((drive_curve[i + 1] - drive_curve[i]) * (biased & 127) >> 7);
+}
+
 static inline int32_t filter_mul(int32_t value, int32_t q14)
 {
     return (value * q14 + 8192) >> 14;
@@ -22,7 +32,13 @@ static void filter_lowpass(int32_t *out, unsigned n)
     last_cut = slew(last_cut, filter_knobs[CUTOFF] * 256, 1);
     last_q = slew(last_q, filter_knobs[RESO] * 256, 1);
     last_drive = slew(last_drive, filter_knobs[DRIVE] * 256, 1);
-    if (!target && !lp_mix) return;
+    if (!target && !lp_mix) {
+        for (unsigned ch = 0; ch < 2; ++ch) {
+            drive_previous_in[ch] = out[2*(n-1)+ch];
+            drive_previous_wet[ch] = drive_shape(drive_previous_in[ch], 128 + 2 * (last_drive >> 8));
+        }
+        return;
+    }
     /* Trapezoidal state-variable filter. Interpolate g between adjacent MIDI values.
      * Q ranges from 0.75 to 18. The two integrators keep their state in Q12. */
     unsigned pos = (unsigned)last_cut >> 8;
@@ -32,16 +48,22 @@ static void filter_lowpass(int32_t *out, unsigned n)
     int32_t a1 = 268435456 / (16384 + filter_mul(g, g + k));
     int32_t a2 = filter_mul(g, a1), a3 = filter_mul(g, a2);
     int drive = last_drive >> 8;
+    int gain = 128 + 2 * drive;
     for (unsigned i = 0; i < n; ++i) {
         lp_mix += (lp_mix < target) - (lp_mix > target);
         for (unsigned ch = 0; ch < 2; ++ch) {
             int32_t dry = out[2*i+ch];
             int32_t driven = dry;
             if (drive) {
-                /* A progressively driven, soft-clipped input supplies upper partials. */
-                int32_t hot = soft_limit((dry * (16 + 2 * drive) >> 4) * 3) / 3;
-                driven += ((hot - dry) * drive) >> 7;
+                /* Shape at twice the sample rate. The three-tap downsampler
+                 * attenuates folded upper harmonics before the resonant filter. */
+                int32_t mid = drive_shape((dry + drive_previous_in[ch]) >> 1, gain);
+                int32_t wet = drive_shape(dry, gain);
+                int32_t smooth = (drive_previous_wet[ch] + 2 * mid + wet) >> 2;
+                drive_previous_wet[ch] = wet;
+                driven += ((smooth - dry) * drive) >> 7;
             }
+            drive_previous_in[ch] = dry;
             int32_t d = driven * 4096 - ic_low[ch];
             int32_t bp = filter_state_mul(ic_band[ch], a1) + filter_state_mul(d, a2);
             int32_t low = ic_low[ch] + filter_state_mul(ic_band[ch], a2) + filter_state_mul(d, a3);
