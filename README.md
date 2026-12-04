@@ -24,9 +24,9 @@ Expand a collection, choose a title and press play here. Use the speaker icon fo
 <summary><strong>Demos · 5 hardware performances and 2 Logic Pro arrangements</strong></summary>
 
 <details>
-<summary>Coil Resonance · 1:00</summary>
+<summary>Coil Resonance · 4× DRIVE · 1:00</summary>
 
-https://github.com/user-attachments/assets/cae869fb-49ed-4418-af7e-66ea41a3fe46
+https://github.com/user-attachments/assets/da433319-f31c-4578-bb25-c2daf3295023
 
 </details>
 
