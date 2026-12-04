@@ -1,8 +1,8 @@
-# Vesper 0.9 na M-VAVE FM-1
+# Vesper 1.1 na M-VAVE FM-1
 
 Vesper to dwuwarstwowy syntezator parafoniczny z 32 presetami, rezonatorami, granulacją i efektami stereo. Każdy z dwóch rdzeni FM-1 liczy osobną warstwę.
 
-**[Pobierz instalator z ROM-em](https://github.com/PBA77/vesper-fm1/releases/download/v0.9/vesper-fm1-installer.zip)** · [Sam ROM](https://github.com/PBA77/vesper-fm1/releases/download/v0.9/vesper-0.9.fwsc)
+**[Pobierz instalator z ROM-em](https://github.com/PBA77/vesper-fm1/releases/download/v1.1/vesper-fm1-installer.zip)** · [Sam ROM](https://github.com/PBA77/vesper-fm1/releases/download/v1.1/vesper-1.1.fwsc)
 
 [▶ Posłuchaj Vespera](https://pba77.github.io/vesper-fm1/) · Pięć nagrań z modułu, dwie aranżacje z Logic Pro i pięć pojedynczych brzmień.
 
@@ -11,7 +11,7 @@ Vesper to dwuwarstwowy syntezator parafoniczny z 32 presetami, rezonatorami, gra
 1. Aktualizacja zastępuje obecny firmware. Aby zachować możliwość przywrócenia także zapisanych danych, wykonaj pełną kopię swojego FM-1. [M-Flasher](https://github.com/jvitkauskas/m-flasher)
 2. Rozpakuj cały ZIP, podłącz włączony moduł kablem USB do transmisji danych i zamknij aplikacje korzystające z MIDI. Na komputerze potrzebny jest Python 3.11 lub 3.12 oraz dostęp do internetu przy pierwszym uruchomieniu instalatora.
 3. W Windows uruchom `Install.cmd`. W macOS lub Linuksie otwórz terminal w rozpakowanym folderze i wpisz `sh Install.command`.
-4. Sprawdź urządzenie pokazane przez instalator. Wpisz **y** i poczekaj na restart oraz potwierdzenie **FM-1_849**. Podczas zapisu zostaw kabel podłączony. Jeśli Vesper nie startuje, przytrzymaj **OCT−** przy włączaniu i ponów instalację. [Szczegóły i odzyskiwanie](INSTALL.md)
+4. Sprawdź urządzenie pokazane przez instalator. Wpisz **y** i poczekaj na restart oraz potwierdzenie **FM-1_841**. Podczas zapisu zostaw kabel podłączony. Jeśli Vesper nie startuje, przytrzymaj **OCT−** przy włączaniu i ponów instalację. [Szczegóły i odzyskiwanie](INSTALL.md)
 
 ## Gra i pokrętła
 
@@ -50,7 +50,7 @@ Z ekranu HOME naciśnij **GLO** dwa razy, aby wejść na **FILTER**. Pokrętło 
 | LOW CUT | CC 35 | Odcina dół na wyjściu, także w ogonach efektów. Dwa bieguny po 25–220 Hz, 12 dB/okt. Wartość 0 wyłącza filtr. |
 | CUTOFF | CC 36 | Częstotliwość filtra dolnoprzepustowego przed efektami. Zakres ok. 75 Hz–6,4 kHz. Wartość 127 omija filtr i jego przester. |
 | RESO | CC 37 | Podbicie przy częstotliwości CUTOFF. Górna część zakresu daje wąski, śpiewający rezonans. |
-| DRIVE | CC 38 | Nasycenie na wejściu filtra dolnoprzepustowego. Dostarcza harmonicznych, które można wydobyć rezonansem. |
+| DRIVE | CC 38 | Płynne nasycenie na wejściu filtra dolnoprzepustowego z nadpróbkowaniem 4×. Przy wartości 0 wejście pozostaje czyste. |
 
 Po restarcie LOW CUT ma wartość 0, CUTOFF 127, a RESO i DRIVE 0. Na początek do basu ustaw LOW CUT na 65. W pętli acidowej ustaw RESO na 100, DRIVE na 90 i obracaj CUTOFF między 35 a 90.
 

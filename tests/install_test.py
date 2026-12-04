@@ -5,7 +5,7 @@
 The fake device is the one in web/test_web.mjs: identity on the handshake,
 then "device asks, host answers" reads of the logical image. Run from the repo root:
   python3 tests/install_test.py
-Checks the built Vesper 0.9 package when available."""
+Checks the built Vesper 1.1 package when available."""
 import io
 import queue
 import shutil
@@ -361,11 +361,11 @@ def smk():
             image, n = I.deinterleave(raw)
             ok(not I.package_damage(image) and I.product_of(raw) == "SMK-37 Pro_" + old.stem[-3:],
                f"stock {old.name}: {n} blocks, identity {I.product_of(raw)}, CRCs ok")
-    clean = ROOT / "build/vesper/vesper-0.9.fwsc"
+    clean = ROOT / "build/vesper/vesper-1.1.fwsc"
     if clean.exists():
         raw = clean.read_bytes()
         image, n = I.deinterleave(raw)
-        ok(n == 20 and image == I.logical_image(raw) and not I.package_damage(image) and I.product_of(raw) == "FM-1_849" and I.LOADER_MARK in raw,
+        ok(n == 20 and image == I.logical_image(raw) and not I.package_damage(image) and I.product_of(raw) == "FM-1_841" and I.LOADER_MARK in raw,
            f"FM-1 package {clean.name} still parses: 20 blocks, {I.product_of(raw)}")
 
 

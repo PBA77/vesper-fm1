@@ -16,7 +16,7 @@ Both layers receive the same notes, with four sounding notes shared across the k
 
 Press **GLO** and turn **SELECT** to pick an output effect. Tape has mix, speed (0.5× to 2×), feedback and wear. Dark Hall has mix, decay time, damping and drift. Shatter has mix, rhythmic grid, feedback and chop. The selector also offers bypass.
 
-Press **GLO** again to reach the master filter. **DRIVE** feeds the resonant low-pass before the output effect. **LOW CUT** acts after the effect, so it also removes bass from repeats and reverb tails. At startup, low cut is off (0) and the low-pass is bypassed (127). For an acid sweep, start with RESO around 100, DRIVE around 90 and move CUTOFF between 35 and 90. LOW CUT around 65 helps keep the bottom clear.
+Press **GLO** again to reach the master filter. **DRIVE** applies smooth saturation at four times the sample rate before the resonant low-pass. Set DRIVE to 0 for a clean input. **LOW CUT** acts after the effect, so it also removes bass from repeats and reverb tails. At startup, low cut is off (0) and the low-pass is bypassed (127). For an acid sweep, start with RESO around 100, DRIVE around 90 and move CUTOFF between 35 and 90. LOW CUT around 65 helps keep the bottom clear.
 
 ## Sequencer
 

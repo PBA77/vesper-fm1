@@ -5,7 +5,7 @@ static uint8_t filter_knobs[FILTER_CONTROLS] = {0, 127, 0, 0};
 static int32_t ic_band[2], ic_low[2], dc_stage[2][2];
 static int32_t last_cut = 127 * 256, last_q, last_drive, last_hp, lp_mix, hp_mix;
 
-static int32_t drive_previous_in[2], drive_previous_wet[2];
+static int32_t drive_previous_in[2], drive_previous_wet[2], drive_previous_half[2];
 
 static inline int32_t drive_shape(int32_t sample, int gain)
 {
@@ -35,7 +35,7 @@ static void filter_lowpass(int32_t *out, unsigned n)
     if (!target && !lp_mix) {
         for (unsigned ch = 0; ch < 2; ++ch) {
             drive_previous_in[ch] = out[2*(n-1)+ch];
-            drive_previous_wet[ch] = drive_shape(drive_previous_in[ch], 128 + 2 * (last_drive >> 8));
+            drive_previous_half[ch] = drive_previous_wet[ch] = drive_shape(drive_previous_in[ch], 128 + 2 * (last_drive >> 8));
         }
         return;
     }
@@ -55,12 +55,19 @@ static void filter_lowpass(int32_t *out, unsigned n)
             int32_t dry = out[2*i+ch];
             int32_t driven = dry;
             if (drive) {
-                /* Shape at twice the sample rate. The three-tap downsampler
-                 * attenuates folded upper harmonics before the resonant filter. */
-                int32_t mid = drive_shape((dry + drive_previous_in[ch]) >> 1, gain);
+                /* Four uniformly spaced phases; two cascaded three-tap
+                 * decimators bring the nonlinear wet path back to 44.1 kHz. */
+                int32_t previous = drive_previous_in[ch];
+                int32_t midpoint = (previous + dry) >> 1;
+                int32_t quarter = drive_shape((previous + midpoint) >> 1, gain);
+                int32_t middle = drive_shape(midpoint, gain);
+                int32_t three_quarters = drive_shape((midpoint + dry) >> 1, gain);
                 int32_t wet = drive_shape(dry, gain);
-                int32_t smooth = (drive_previous_wet[ch] + 2 * mid + wet) >> 2;
+                int32_t half1 = (drive_previous_wet[ch] + 2 * quarter + middle) >> 2;
+                int32_t half2 = (middle + 2 * three_quarters + wet) >> 2;
+                int32_t smooth = (drive_previous_half[ch] + 2 * half1 + half2) >> 2;
                 drive_previous_wet[ch] = wet;
+                drive_previous_half[ch] = half2;
                 driven += ((smooth - dry) * drive) >> 7;
             }
             drive_previous_in[ch] = dry;

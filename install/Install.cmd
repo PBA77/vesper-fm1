@@ -10,7 +10,7 @@ if errorlevel 1 (
 if errorlevel 1 goto failed
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 if errorlevel 1 goto failed
-.venv\Scripts\python.exe fm1_install.py vesper-0.9.fwsc
+.venv\Scripts\python.exe fm1_install.py vesper-1.1.fwsc
 if errorlevel 1 goto failed
 pause
 exit /b 0

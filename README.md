@@ -2,7 +2,7 @@
 
 Turn a held chord into a bowed string, a cloud of grains or a ringing metal plate. **Vesper** is a two-layer, four-note paraphonic synthesizer for the M-VAVE FM-1. Pick any two of its 32 presets, play them from the same keys and move between them with the A/B control. The entire sound comes from the hardware.
 
-**[Download the installer kit · v0.9](https://github.com/PBA77/vesper-fm1/releases/download/v0.9/vesper-fm1-installer.zip)**　·　[ROM only](https://github.com/PBA77/vesper-fm1/releases/download/v0.9/vesper-0.9.fwsc)　·　[Installation guide](docs/INSTALL.md)　·　[Instrukcja po polsku](docs/PL.md)
+**[Download the installer kit · v1.1](https://github.com/PBA77/vesper-fm1/releases/download/v1.1/vesper-fm1-installer.zip)**　·　[ROM only](https://github.com/PBA77/vesper-fm1/releases/download/v1.1/vesper-1.1.fwsc)　·　[Installation guide](docs/INSTALL.md)　·　[Instrukcja po polsku](docs/PL.md)
 
 <p align="center">
   <img src="docs/images/layers.png" width="30%" alt="FM-1 showing Cinder Cello and Tape Lantern on the Layers page">
@@ -12,11 +12,11 @@ Turn a held chord into a bowed string, a cloud of grains or a ringing metal plat
 
 ## Hear the instrument
 
-**Vesper live · 1:23.** Coil Resonance opens the film with a 126 BPM acid bass line. The first 21 seconds come from the original FM-1 recording. Watch the cutoff jump on accented notes as the resonance rises. At 0:21, Glass Needles leaves space for tape-speed bends between notes. At 0:36, Basalt Organ changes the spacing of its Shatter echoes and chops their tails. At 0:54, the **Layers** screen shows Iron Tide blending into Porcelain Wire. Both presets play the same repeating notes with one shared effect while the A/B mix moves from 0 to 127 over 14 seconds.
+**Vesper live · 1:23.** Coil Resonance opens the film with a 126 BPM acid bass line. The first 21 seconds were recorded from the FM-1 running the 4× oversampled DRIVE in firmware 1.1. Watch the cutoff jump on accented notes as the resonance rises. At 0:21, Glass Needles leaves space for tape-speed bends between notes. At 0:36, Basalt Organ changes the spacing of its Shatter echoes and chops their tails. At 0:54, the **Layers** screen shows Iron Tide blending into Porcelain Wire. Both presets play the same repeating notes with one shared effect while the A/B mix moves from 0 to 127 over 14 seconds.
 
 Stereo audio was recorded directly from the FM-1 over USB. The enlarged LCD is rendered by the firmware from the same MIDI performance.
 
-https://github.com/user-attachments/assets/4e4df76a-cfad-4ffd-ae3c-00fb51167ef6
+https://github.com/user-attachments/assets/d8ace9f9-6203-44b2-a663-f81c9fe374a0
 
 Expand a collection, choose a title and press play here. Use the speaker icon for sound. For continuous playback, [open the playlist](https://pba77.github.io/vesper-fm1/).
 
@@ -118,7 +118,7 @@ https://github.com/user-attachments/assets/e539d259-dec9-4d24-966e-dedf67ebe841
 
 1. **Back up your FM-1** if you want to restore the previous firmware and its saved sounds. A full backup belongs to that particular unit. [M-Flasher](https://github.com/jvitkauskas/m-flasher)
 2. **Download and extract the installer kit.** It contains the ready-to-flash ROM and the USB-MIDI installer. Connect the powered FM-1 with a USB data cable and close other MIDI apps.
-3. **Run the installer.** With Python 3.11 or 3.12 installed, open `Install.cmd` on Windows or run `sh Install.command` in the extracted folder on macOS or Linux. Check the displayed device, confirm with **y**, and keep it connected until the installer verifies **FM-1_849** after restart. [Detailed steps and recovery](docs/INSTALL.md)
+3. **Run the installer.** With Python 3.11 or 3.12 installed, open `Install.cmd` on Windows or run `sh Install.command` in the extracted folder on macOS or Linux. Check the displayed device, confirm with **y**, and keep it connected until the installer verifies **FM-1_841** after restart. [Detailed steps and recovery](docs/INSTALL.md)
 
 **Try this first.** Press **ARP** to open **LAYERS**. Choose **Cinder Cello** for A and **Tape Lantern** for B. Hold a low fifth and slowly turn knob 3 from A to B. Press **GLO**, select **TAPE** with the selector, then turn **SPEED** while a repeat is ringing. Press **GLO** again to reach the master filter.
 
@@ -161,7 +161,7 @@ USB carries MIDI in both directions and the stereo hardware audio return. For Lo
 
 To edit a sound, start with its row in the preset bank. To change how all sounds respond to excitation or feedback, start with the layer DSP. [Build from source](docs/BUILD.md)
 
-**Release check.** Version 0.9 was installed on a physical FM-1. With four notes, both layers, active filters and all four output modes exercised, peak DSP load was **69.7%** with zero audio overruns. [Release and checksums](https://github.com/PBA77/vesper-fm1/releases/tag/v0.9)
+**Release check.** Version 1.1 was installed on a physical FM-1. With four notes, both layers, active filters and all four output modes exercised, peak DSP load was **70.87%** with zero audio overruns. [Release and checksums](https://github.com/PBA77/vesper-fm1/releases/tag/v1.1)
 
 ## Credits and license
 
